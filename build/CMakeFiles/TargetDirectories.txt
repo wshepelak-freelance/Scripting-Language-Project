@@ -1,0 +1,9 @@
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/CMakeFiles/langcore.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/CMakeFiles/lang.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/CMakeFiles/test.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/CMakeFiles/edit_cache.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/CMakeFiles/rebuild_cache.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/CMakeFiles/lang_tests.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/CMakeFiles/test.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/CMakeFiles/edit_cache.dir
+/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/CMakeFiles/rebuild_cache.dir

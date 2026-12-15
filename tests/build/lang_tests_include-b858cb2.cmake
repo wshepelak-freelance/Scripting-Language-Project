@@ -1,0 +1,5 @@
+if(EXISTS "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/build/lang_tests_tests-b858cb2.cmake")
+  include("/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/build/lang_tests_tests-b858cb2.cmake")
+else()
+  add_test(lang_tests_NOT_BUILT-b858cb2 lang_tests_NOT_BUILT-b858cb2)
+endif()

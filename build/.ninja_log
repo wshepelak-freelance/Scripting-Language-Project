@@ -1,0 +1,11 @@
+# ninja log v7
+1	14	1797351656890608554	CMakeFiles/lang.dir/src/main.cpp.o	a22b6d74d1e1b006
+0	15	1797351656888354983	CMakeFiles/langcore.dir/src/lexer/lexer.cpp.o	14d01ee5286e7a3d
+1	17	1797351656889354987	CMakeFiles/langcore.dir/src/parser/parser.cpp.o	126a43cacd1b5f69
+17	45	1797351656905969950	liblangcore.a	81dfd9c52cd88d35
+1	3033	1797351656890749122	tests/CMakeFiles/lang_tests.dir/test_main.cpp.o	400b7a4ad2029d6b
+1	105	1797351704211555536	tests/lang_tests	fdbc9d59800b2004
+1	105	1797351704211555536	tests/lang_tests_tests-b858cb2.cmake	fdbc9d59800b2004
+1	105	1797351704211555536	/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests_tests-b858cb2.cmake	fdbc9d59800b2004
+1	263	1797351704108555099	CMakeFiles/lang.dir/src/main.cpp.o	a22b6d74d1e1b006
+263	306	1797351704370556209	lang	ebb081c55af9a271

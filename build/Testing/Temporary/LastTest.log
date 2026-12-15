@@ -1,0 +1,24 @@
+Start testing: Dec 15 10:21 CST
+----------------------------------------------------------
+1/1 Testing: sanity
+1/1 Test: sanity
+Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=sanity"
+Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
+"sanity" start time: Dec 15 10:21 CST
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.5.1"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases: 1 | 1 passed | 0 failed | 0 skipped
+[doctest] assertions: 1 | 1 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"sanity" end time: Dec 15 10:21 CST
+"sanity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 15 10:21 CST

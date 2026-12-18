@@ -1,2 +1,8 @@
-sanity 1 0.00896917
+sanity 5 0.00655257
+Vector: default-constructed is empty 5 0.00561551
+Vector: default with size 3 0.00983199
+Vector: front and back 4 0.00838282
+Vector: grow doubles capacity starting from 1 2 0.0171572
+Vector: grow keeps existing elements in order 2 0.0161584
+Vector: grow moves non-trivial types safely 2 0.015692
 ---

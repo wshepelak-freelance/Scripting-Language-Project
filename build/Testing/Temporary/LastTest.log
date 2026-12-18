@@ -1,24 +1,150 @@
-Start testing: Dec 15 10:21 CST
+Start testing: Dec 17 23:53 CST
 ----------------------------------------------------------
-1/1 Testing: sanity
-1/1 Test: sanity
+1/7 Testing: sanity
+1/7 Test: sanity
 Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=sanity"
 Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
-"sanity" start time: Dec 15 10:21 CST
+"sanity" start time: Dec 17 23:53 CST
 Output:
 ----------------------------------------------------------
 [doctest] doctest version is "2.5.1"
 [doctest] run with "--help" for options
 ===============================================================================
-[doctest] test cases: 1 | 1 passed | 0 failed | 0 skipped
+[doctest] test cases: 1 | 1 passed | 0 failed | 6 skipped
 [doctest] assertions: 1 | 1 passed | 0 failed |
 [doctest] Status: SUCCESS!
 <end of output>
-Test time =   0.01 sec
+Test time =   0.03 sec
 ----------------------------------------------------------
 Test Passed.
-"sanity" end time: Dec 15 10:21 CST
+"sanity" end time: Dec 17 23:53 CST
 "sanity" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Dec 15 10:21 CST
+2/7 Testing: Vector: default-constructed is empty
+2/7 Test: Vector: default-constructed is empty
+Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=Vector: default-constructed is empty"
+Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
+"Vector: default-constructed is empty" start time: Dec 17 23:53 CST
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.5.1"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases: 1 | 1 passed | 0 failed | 6 skipped
+[doctest] assertions: 3 | 3 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"Vector: default-constructed is empty" end time: Dec 17 23:53 CST
+"Vector: default-constructed is empty" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/7 Testing: Vector: default with size
+3/7 Test: Vector: default with size
+Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=Vector: default with size"
+Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
+"Vector: default with size" start time: Dec 17 23:53 CST
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.5.1"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases: 1 | 1 passed | 0 failed | 6 skipped
+[doctest] assertions: 3 | 3 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"Vector: default with size" end time: Dec 17 23:53 CST
+"Vector: default with size" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/7 Testing: Vector: front and back
+4/7 Test: Vector: front and back
+Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=Vector: front and back"
+Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
+"Vector: front and back" start time: Dec 17 23:53 CST
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.5.1"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases: 1 | 1 passed | 0 failed | 6 skipped
+[doctest] assertions: 3 | 3 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"Vector: front and back" end time: Dec 17 23:53 CST
+"Vector: front and back" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/7 Testing: Vector: grow doubles capacity starting from 1
+5/7 Test: Vector: grow doubles capacity starting from 1
+Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=Vector: grow doubles capacity starting from 1"
+Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
+"Vector: grow doubles capacity starting from 1" start time: Dec 17 23:53 CST
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.5.1"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases: 1 | 1 passed | 0 failed | 6 skipped
+[doctest] assertions: 6 | 6 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"Vector: grow doubles capacity starting from 1" end time: Dec 17 23:53 CST
+"Vector: grow doubles capacity starting from 1" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/7 Testing: Vector: grow keeps existing elements in order
+6/7 Test: Vector: grow keeps existing elements in order
+Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=Vector: grow keeps existing elements in order"
+Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
+"Vector: grow keeps existing elements in order" start time: Dec 17 23:53 CST
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.5.1"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:   1 |   1 passed | 0 failed | 6 skipped
+[doctest] assertions: 102 | 102 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"Vector: grow keeps existing elements in order" end time: Dec 17 23:53 CST
+"Vector: grow keeps existing elements in order" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/7 Testing: Vector: grow moves non-trivial types safely
+7/7 Test: Vector: grow moves non-trivial types safely
+Command: "/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests" "--test-case=Vector: grow moves non-trivial types safely"
+Directory: /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests
+"Vector: grow moves non-trivial types safely" start time: Dec 17 23:53 CST
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.5.1"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases: 1 | 1 passed | 0 failed | 6 skipped
+[doctest] assertions: 4 | 4 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"Vector: grow moves non-trivial types safely" end time: Dec 17 23:53 CST
+"Vector: grow moves non-trivial types safely" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 17 23:53 CST

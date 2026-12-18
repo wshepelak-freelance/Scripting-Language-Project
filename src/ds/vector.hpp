@@ -19,7 +19,7 @@ class Vector {
             capacity_ = 2*count;
 
             // Allocate memory for the elements
-            data_ = static_cast<T*>(::operator new(sizeof(T) * 2 * count));
+            data_ = allocate(capacity_);
 
             for(std::size_t i = 0; i < count; ++i)
             {
@@ -34,7 +34,7 @@ class Vector {
                 data_[i].~T();
             }
 
-            ::operator delete(data_);
+            deallocate(data_);
         }
 
 
@@ -46,7 +46,7 @@ class Vector {
         T& operator[](std::size_t i);
         const T& operator[](std::size_t i) const;
         T& at(std::size_t i);
-        
+
         T& front()
         {
             return data_[0];
@@ -82,18 +82,56 @@ class Vector {
         }
 
     private:
+        // True when T needs stricter alignment than plain ::operator new gives.
+        // Such types must use the align_val_t overloads of new AND delete.
+        static constexpr bool over_aligned =
+            alignof(T) > __STDCPP_DEFAULT_NEW_ALIGNMENT__;
+
+        // Every allocation in this class goes through allocate(), and every
+        // free through deallocate(), so the new/delete forms always match.
+        static T* allocate(std::size_t n)
+        {
+            if constexpr (over_aligned) {
+                return static_cast<T*>(
+                    ::operator new(sizeof(T) * n, std::align_val_t{alignof(T)}));
+            } else {
+                return static_cast<T*>(::operator new(sizeof(T) * n));
+            }
+        }
+
+        static void deallocate(T* p) noexcept
+        {
+            if constexpr (over_aligned) {
+                ::operator delete(p, std::align_val_t{alignof(T)});
+            } else {
+                ::operator delete(p);
+            }
+        }
+
+        // Doubles the allocated capacity to guarantee amortized O(1) push_back
         void grow()
         {
             std::size_t new_cap = capacity_ == 0 ? 1 : capacity_ * 2;
-            T* new_data = static_cast<T*>(::operator new(sizeof(T) * new_cap));
+
+            // Allocate raw, uninitialized memory so we don't default-construct
+            // unused elements (which avoids unnecessary overhead and doesn't
+            // require T to be default-constructible).
+            T* new_data = allocate(new_cap);
 
             for(std::size_t i=0;i < size_; ++i)
             {
+                // Placement-new constructs elements directly into the raw memory
+                // Note: Assumes T's move constructor is noexcept; if it throws,
+                // new_data will leak and the container is left in a broken state
                 new (new_data + i) T(std::move(data_[i]));
+
+                // Explicitly destroy the moved-from object since we are freeing
+                // raw memory rather than using 'delete[]'.
                 data_[i].~T();
             }
 
-            ::operator delete (data_);
+            // Free the old raw buffer without invoking destructors a second time
+            deallocate(data_);
             data_ = new_data;
             capacity_ = new_cap;
 
@@ -101,7 +139,7 @@ class Vector {
 
         T* data_ = nullptr;
         std::size_t size_ = 0;
-        std::size_t capacity_ = 0; 
+        std::size_t capacity_ = 0;
 
 };
 

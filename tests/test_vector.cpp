@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>   // no #define here; only test_main.cpp has it
 #include "ds/vector.hpp"       // found because CMake adds src/ to the include path
 
+#include <cstdint>
 #include <string>
 
 using lang::ds::Vector;
@@ -79,4 +80,32 @@ TEST_CASE("Vector: grow moves non-trivial types safely") {
     CHECK(v.front() == "item 0");
     CHECK(v.back()  == "item 99");
     CHECK(v.data()[50] == "item 50");
+}
+
+struct alignas(64) Wide {
+    int x = 0;
+};
+
+TEST_CASE("Vector: over-aligned types are correctly aligned") {
+    static_assert(alignof(Wide) > __STDCPP_DEFAULT_NEW_ALIGNMENT__,
+                  "Wide must be over-aligned for this test to mean anything");
+
+    Vector<Wide> v;
+    for (int i = 0; i < 10; ++i) {
+        v.push_back(Wide{i});
+    }
+
+    auto addr = reinterpret_cast<std::uintptr_t>(v.data());
+    CHECK(addr % alignof(Wide) == 0);
+    CHECK(v.size() == 10);
+    CHECK(v.front().x == 0);
+    CHECK(v.back().x == 9);
+}
+
+TEST_CASE("Vector: count constructor works for over-aligned types") {
+    Vector<Wide> v(3);
+
+    auto addr = reinterpret_cast<std::uintptr_t>(v.data());
+    CHECK(addr % alignof(Wide) == 0);
+    CHECK(v.size() == 3);
 }

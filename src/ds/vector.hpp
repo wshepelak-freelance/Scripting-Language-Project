@@ -56,16 +56,16 @@ public:
   T &operator[](std::size_t i);
   const T &operator[](std::size_t i) const;
 
-  T &at(std::size_t i) {
+  [[nodiscard]] T &at(std::size_t i) {
     if (i >= size_) {
       throw std::out_of_range("index out of range");
     }
     return data_[i];
   }
 
-  T &at(std::size_t i) const {
+  [[nodiscard]] T &at(std::size_t i) const {
     // const version of at for read only access
-    if (i >=size_) {
+    if (i >= size_) {
       throw std::out_of_range("index out of range");
     }
     return data_[i];

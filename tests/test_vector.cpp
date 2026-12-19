@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <utility>
 
 using lang::ds::Vector;
 
@@ -419,6 +420,129 @@ TEST_CASE("Vector: copy constructor cleans up if an element copy throws") {
 
   CHECK(ThrowOnCopy::live == 0);
 }
+
+// Moved-from vectors are read on purpose below: our move constructor promises
+// to leave the source empty and usable, and these tests check that promise.
+// NOLINTBEGIN(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+
+TEST_CASE("Vector: move constructor is noexcept") {
+  // grow() relies on this to move inner vectors instead of copying them.
+  static_assert(std::is_nothrow_move_constructible_v<Vector<int>>);
+  static_assert(std::is_nothrow_move_constructible_v<Vector<std::string>>);
+}
+
+TEST_CASE("Vector: move takes over the source's buffer") {
+  Vector<std::string> a;
+  for (int i = 0; i < 5; ++i) {
+    a.push_back(std::string(100, static_cast<char>('a' + i)));
+  }
+  const std::string *old_data = a.data();
+  const std::size_t old_capacity = a.capacity();
+
+  Vector<std::string> b(std::move(a));
+
+  CHECK(b.data() == old_data); // same buffer, not a copy of it
+  CHECK(b.capacity() == old_capacity);
+  REQUIRE(b.size() == 5);
+  CHECK(b.front() == std::string(100, 'a'));
+  CHECK(b.back() == std::string(100, 'e'));
+}
+
+TEST_CASE("Vector: move leaves the source empty but usable") {
+  Vector<int> a;
+  a.push_back(1);
+  a.push_back(2);
+
+  Vector<int> b(std::move(a));
+
+  CHECK(a.empty());
+  CHECK(a.size() == 0);
+  CHECK(a.capacity() == 0);
+  CHECK(a.data() == nullptr);
+
+  // The source can be filled again without affecting the new vector.
+  a.push_back(42);
+  REQUIRE(a.size() == 1);
+  CHECK(a.front() == 42);
+  REQUIRE(b.size() == 2);
+  CHECK(b.front() == 1);
+  CHECK(b.back() == 2);
+}
+
+TEST_CASE("Vector: moved-to vector outlives the source") {
+  // If the source still owned the buffer, destroying it would free the
+  // strings, and reading them afterwards would be a use-after-free.
+  const auto make = [] {
+    Vector<std::string> source;
+    source.push_back(std::string(100, 'x'));
+    Vector<std::string> moved(std::move(source));
+    return moved;
+  };
+
+  Vector<std::string> v = make();
+
+  REQUIRE(v.size() == 1);
+  CHECK(v.front() == std::string(100, 'x'));
+}
+
+TEST_CASE("Vector: moving an empty vector gives an empty vector") {
+  Vector<int> a;
+
+  Vector<int> b(std::move(a));
+
+  CHECK(a.empty());
+  CHECK(b.empty());
+  CHECK(b.capacity() == 0);
+
+  b.push_back(7);
+  REQUIRE(b.size() == 1);
+  CHECK(b.front() == 7);
+}
+
+TEST_CASE("Vector: move doesn't copy, create or destroy any element") {
+  ThrowOnCopy::live = 0;
+  ThrowOnCopy::copies_left = 1000; // plenty: let setup copies succeed
+
+  {
+    Vector<ThrowOnCopy> a;
+    for (int i = 0; i < 5; ++i) {
+      a.push_back(ThrowOnCopy(i));
+    }
+    REQUIRE(ThrowOnCopy::live == 5);
+
+    // Any element copy would now throw, and escaping a noexcept function
+    // would terminate the whole test program.
+    ThrowOnCopy::copies_left = 0;
+    Vector<ThrowOnCopy> b(std::move(a));
+
+    CHECK(ThrowOnCopy::copies_left == 0); // no copy was even attempted
+    CHECK(ThrowOnCopy::live == 5);
+    REQUIRE(b.size() == 5);
+    CHECK(b.back().id == 4);
+  }
+
+  // Each element was destroyed exactly once, by b.
+  CHECK(ThrowOnCopy::live == 0);
+}
+
+TEST_CASE("Vector: grow moves inner vectors instead of copying them") {
+  Vector<int> inner;
+  inner.push_back(1);
+  inner.push_back(2);
+
+  Vector<Vector<int>> outer;
+  outer.push_back(inner);
+  REQUIRE(outer.capacity() == 1); // full, so the next push_back must grow
+  const int *inner_data = outer.front().data();
+
+  outer.push_back(inner);
+
+  CHECK(outer.front().data() == inner_data); // a copy would have a new buffer
+  REQUIRE(outer.front().size() == 2);
+  CHECK(outer.front().back() == 2);
+}
+
+// NOLINTEND(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
 
 TEST_CASE("Vector: copy assignment replaces the target's contents") {
   Vector<int> a;

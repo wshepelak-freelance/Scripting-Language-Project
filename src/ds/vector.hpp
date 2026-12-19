@@ -89,7 +89,20 @@ public:
     return *this;
   }
 
-  Vector(Vector &&other) noexcept;
+  Vector(Vector &&other) noexcept {
+    // Take over others buffer by moving pointers and raw fields only
+    // then set others buffer to empty.
+    // i.e. move data_, size_, and capacity_, then clear out other
+
+    data_ = other.data();
+    size_ = other.size();
+    capacity_ = other.capacity();
+
+    other.data_ = nullptr;
+    other.size_ = 0;
+    other.capacity_ = 0;
+  }
+
   Vector &operator=(Vector &&other) noexcept;
 
   T &operator[](std::size_t i);

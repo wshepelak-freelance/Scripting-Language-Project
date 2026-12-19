@@ -12,7 +12,7 @@
 
 # =============================================================================
 # Project: lang
-# Configurations: 
+# Configurations: Debug
 # =============================================================================
 
 #############################################
@@ -20,6 +20,11 @@
 
 ninja_required_version = 1.5
 
+
+#############################################
+# Set configuration variable for custom commands.
+
+CONFIGURATION = Debug
 # =============================================================================
 # Include auxiliary files.
 
@@ -44,24 +49,22 @@ cmake_ninja_workdir = /home/bill_dev/Documents/freelance/github/Scripting-Langua
 
 build cmake_object_order_depends_target_langcore: phony || .
 
-build CMakeFiles/langcore.dir/src/lexer/lexer.cpp.o: CXX_COMPILER__langcore_unscanned_ /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src/lexer/lexer.cpp || cmake_object_order_depends_target_langcore
+build CMakeFiles/langcore.dir/src/lexer/lexer.cpp.o: CXX_COMPILER__langcore_unscanned_Debug /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src/lexer/lexer.cpp || cmake_object_order_depends_target_langcore
+  CONFIG = Debug
   DEP_FILE = CMakeFiles/langcore.dir/src/lexer/lexer.cpp.o.d
-  FLAGS = -std=gnu++20 -Wall -Wextra -Wpedantic
+  FLAGS = -g -std=gnu++20 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
   INCLUDES = -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/include
   OBJECT_DIR = CMakeFiles/langcore.dir
   OBJECT_FILE_DIR = CMakeFiles/langcore.dir/src/lexer
-  TARGET_COMPILE_PDB = CMakeFiles/langcore.dir/langcore.pdb
-  TARGET_PDB = liblangcore.pdb
   TARGET_SUPPORT_DIR = CMakeFiles/langcore.dir
 
-build CMakeFiles/langcore.dir/src/parser/parser.cpp.o: CXX_COMPILER__langcore_unscanned_ /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src/parser/parser.cpp || cmake_object_order_depends_target_langcore
+build CMakeFiles/langcore.dir/src/parser/parser.cpp.o: CXX_COMPILER__langcore_unscanned_Debug /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src/parser/parser.cpp || cmake_object_order_depends_target_langcore
+  CONFIG = Debug
   DEP_FILE = CMakeFiles/langcore.dir/src/parser/parser.cpp.o.d
-  FLAGS = -std=gnu++20 -Wall -Wextra -Wpedantic
+  FLAGS = -g -std=gnu++20 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
   INCLUDES = -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/include
   OBJECT_DIR = CMakeFiles/langcore.dir
   OBJECT_FILE_DIR = CMakeFiles/langcore.dir/src/parser
-  TARGET_COMPILE_PDB = CMakeFiles/langcore.dir/langcore.pdb
-  TARGET_PDB = liblangcore.pdb
   TARGET_SUPPORT_DIR = CMakeFiles/langcore.dir
 
 
@@ -72,13 +75,14 @@ build CMakeFiles/langcore.dir/src/parser/parser.cpp.o: CXX_COMPILER__langcore_un
 #############################################
 # Link the static library liblangcore.a
 
-build liblangcore.a: CXX_STATIC_LIBRARY_LINKER__langcore_ CMakeFiles/langcore.dir/src/lexer/lexer.cpp.o CMakeFiles/langcore.dir/src/parser/parser.cpp.o
+build liblangcore.a: CXX_STATIC_LIBRARY_LINKER__langcore_Debug CMakeFiles/langcore.dir/src/lexer/lexer.cpp.o CMakeFiles/langcore.dir/src/parser/parser.cpp.o
+  CONFIG = Debug
+  LANGUAGE_COMPILE_FLAGS = -g
   OBJECT_DIR = CMakeFiles/langcore.dir
   POST_BUILD = :
   PRE_LINK = :
-  TARGET_COMPILE_PDB = CMakeFiles/langcore.dir/langcore.pdb
   TARGET_FILE = liblangcore.a
-  TARGET_PDB = liblangcore.pdb
+  TARGET_PDB = langcore.a.dbg
   TARGET_SUPPORT_DIR = CMakeFiles/langcore.dir
 
 # =============================================================================
@@ -90,14 +94,13 @@ build liblangcore.a: CXX_STATIC_LIBRARY_LINKER__langcore_ CMakeFiles/langcore.di
 
 build cmake_object_order_depends_target_lang: phony || cmake_object_order_depends_target_langcore
 
-build CMakeFiles/lang.dir/src/main.cpp.o: CXX_COMPILER__lang_unscanned_ /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src/main.cpp || cmake_object_order_depends_target_lang
+build CMakeFiles/lang.dir/src/main.cpp.o: CXX_COMPILER__lang_unscanned_Debug /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src/main.cpp || cmake_object_order_depends_target_lang
+  CONFIG = Debug
   DEP_FILE = CMakeFiles/lang.dir/src/main.cpp.o.d
-  FLAGS = -std=gnu++20 -Wall -Wextra -Wpedantic
+  FLAGS = -g -std=gnu++20 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
   INCLUDES = -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/include
   OBJECT_DIR = CMakeFiles/lang.dir
   OBJECT_FILE_DIR = CMakeFiles/lang.dir/src
-  TARGET_COMPILE_PDB = CMakeFiles/lang.dir/
-  TARGET_PDB = lang.pdb
   TARGET_SUPPORT_DIR = CMakeFiles/lang.dir
 
 
@@ -108,16 +111,17 @@ build CMakeFiles/lang.dir/src/main.cpp.o: CXX_COMPILER__lang_unscanned_ /home/bi
 #############################################
 # Link the executable lang
 
-build lang: CXX_EXECUTABLE_LINKER__lang_ CMakeFiles/lang.dir/src/main.cpp.o | liblangcore.a || liblangcore.a
+build lang: CXX_EXECUTABLE_LINKER__lang_Debug CMakeFiles/lang.dir/src/main.cpp.o | liblangcore.a || liblangcore.a
+  CONFIG = Debug
   DEP_FILE = CMakeFiles/lang.dir/link.d
-  LINK_FLAGS = -Wl,--dependency-file=CMakeFiles/lang.dir/link.d
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined -Wl,--dependency-file=CMakeFiles/lang.dir/link.d
   LINK_LIBRARIES = liblangcore.a
   OBJECT_DIR = CMakeFiles/lang.dir
   POST_BUILD = :
   PRE_LINK = :
-  TARGET_COMPILE_PDB = CMakeFiles/lang.dir/
   TARGET_FILE = lang
-  TARGET_PDB = lang.pdb
+  TARGET_PDB = lang.dbg
   TARGET_SUPPORT_DIR = CMakeFiles/lang.dir
 
 
@@ -170,24 +174,22 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 
 build cmake_object_order_depends_target_lang_tests: phony || cmake_object_order_depends_target_langcore
 
-build tests/CMakeFiles/lang_tests.dir/test_main.cpp.o: CXX_COMPILER__lang_tests_unscanned_ /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/test_main.cpp || cmake_object_order_depends_target_lang_tests
+build tests/CMakeFiles/lang_tests.dir/test_main.cpp.o: CXX_COMPILER__lang_tests_unscanned_Debug /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/test_main.cpp || cmake_object_order_depends_target_lang_tests
+  CONFIG = Debug
   DEP_FILE = tests/CMakeFiles/lang_tests.dir/test_main.cpp.o.d
-  FLAGS = -std=gnu++20 -Wall -Wextra -Wpedantic
+  FLAGS = -g -std=gnu++20 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
   INCLUDES = -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/include
   OBJECT_DIR = tests/CMakeFiles/lang_tests.dir
   OBJECT_FILE_DIR = tests/CMakeFiles/lang_tests.dir
-  TARGET_COMPILE_PDB = tests/CMakeFiles/lang_tests.dir/
-  TARGET_PDB = tests/lang_tests.pdb
   TARGET_SUPPORT_DIR = tests/CMakeFiles/lang_tests.dir
 
-build tests/CMakeFiles/lang_tests.dir/test_vector.cpp.o: CXX_COMPILER__lang_tests_unscanned_ /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/test_vector.cpp || cmake_object_order_depends_target_lang_tests
+build tests/CMakeFiles/lang_tests.dir/test_vector.cpp.o: CXX_COMPILER__lang_tests_unscanned_Debug /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/test_vector.cpp || cmake_object_order_depends_target_lang_tests
+  CONFIG = Debug
   DEP_FILE = tests/CMakeFiles/lang_tests.dir/test_vector.cpp.o.d
-  FLAGS = -std=gnu++20 -Wall -Wextra -Wpedantic
+  FLAGS = -g -std=gnu++20 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
   INCLUDES = -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/src -I/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/include
   OBJECT_DIR = tests/CMakeFiles/lang_tests.dir
   OBJECT_FILE_DIR = tests/CMakeFiles/lang_tests.dir
-  TARGET_COMPILE_PDB = tests/CMakeFiles/lang_tests.dir/
-  TARGET_PDB = tests/lang_tests.pdb
   TARGET_SUPPORT_DIR = tests/CMakeFiles/lang_tests.dir
 
 
@@ -198,17 +200,18 @@ build tests/CMakeFiles/lang_tests.dir/test_vector.cpp.o: CXX_COMPILER__lang_test
 #############################################
 # Link the executable tests/lang_tests
 
-build tests/lang_tests tests/lang_tests_tests-b858cb2.cmake | ${cmake_ninja_workdir}tests/lang_tests_tests-b858cb2.cmake: CXX_EXECUTABLE_LINKER__lang_tests_ tests/CMakeFiles/lang_tests.dir/test_main.cpp.o tests/CMakeFiles/lang_tests.dir/test_vector.cpp.o | liblangcore.a || liblangcore.a
+build tests/lang_tests tests/lang_tests_tests-b858cb2.cmake | ${cmake_ninja_workdir}tests/lang_tests_tests-b858cb2.cmake: CXX_EXECUTABLE_LINKER__lang_tests_Debug tests/CMakeFiles/lang_tests.dir/test_main.cpp.o tests/CMakeFiles/lang_tests.dir/test_vector.cpp.o | liblangcore.a || liblangcore.a
+  CONFIG = Debug
   DEP_FILE = tests/CMakeFiles/lang_tests.dir/link.d
-  LINK_FLAGS = -Wl,--dependency-file=tests/CMakeFiles/lang_tests.dir/link.d
+  FLAGS = -g
+  LINK_FLAGS = -fsanitize=address,undefined -Wl,--dependency-file=tests/CMakeFiles/lang_tests.dir/link.d
   LINK_LIBRARIES = liblangcore.a
   OBJECT_DIR = tests/CMakeFiles/lang_tests.dir
   POST_BUILD = cd /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests && /usr/bin/cmake -D TEST_TARGET=lang_tests -D TEST_EXECUTABLE=/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests -D TEST_EXECUTOR= -D TEST_WORKING_DIR=/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests -D TEST_SPEC= -D TEST_EXTRA_ARGS= -D TEST_PROPERTIES= -D TEST_ADD_LABELS= -D TEST_PREFIX= -D TEST_SUFFIX= -D TEST_LIST=lang_tests_TESTS -D TEST_JUNIT_OUTPUT_DIR= -D CTEST_FILE=/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/lang_tests_tests-b858cb2.cmake -P /usr/lib64/cmake/doctest/doctestAddTests.cmake
   PRE_LINK = :
   RESTAT = 1
-  TARGET_COMPILE_PDB = tests/CMakeFiles/lang_tests.dir/
   TARGET_FILE = tests/lang_tests
-  TARGET_PDB = tests/lang_tests.pdb
+  TARGET_PDB = lang_tests.dbg
   TARGET_SUPPORT_DIR = tests/CMakeFiles/lang_tests.dir
 
 
@@ -278,14 +281,14 @@ build tests/all: phony tests/lang_tests
 #############################################
 # Re-run CMake if any of its inputs changed.
 
-build build.ninja /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/cmake_install.cmake /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/cmake_install.cmake /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/CTestTestfile.cmake /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/CTestTestfile.cmake: RERUN_CMAKE | /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/CMakeLists.txt /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/CMakeLists.txt /usr/lib64/cmake/doctest/doctest.cmake /usr/lib64/cmake/doctest/doctestConfig.cmake /usr/lib64/cmake/doctest/doctestConfigVersion.cmake /usr/lib64/cmake/doctest/doctestTargets.cmake /usr/share/cmake/Modules/CMakeCXXCompiler.cmake.in /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp /usr/share/cmake/Modules/CMakeCXXInformation.cmake /usr/share/cmake/Modules/CMakeCommonLanguageInclude.cmake /usr/share/cmake/Modules/CMakeCompilerIdDetection.cmake /usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake /usr/share/cmake/Modules/CMakeDetermineCompiler.cmake /usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake /usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake /usr/share/cmake/Modules/CMakeDetermineCompilerSupport.cmake /usr/share/cmake/Modules/CMakeDetermineSystem.cmake /usr/share/cmake/Modules/CMakeFindBinUtils.cmake /usr/share/cmake/Modules/CMakeGenericSystem.cmake /usr/share/cmake/Modules/CMakeInitializeConfigs.cmake /usr/share/cmake/Modules/CMakeLanguageInformation.cmake /usr/share/cmake/Modules/CMakeNinjaFindMake.cmake /usr/share/cmake/Modules/CMakeParseImplicitIncludeInfo.cmake /usr/share/cmake/Modules/CMakeParseImplicitLinkInfo.cmake /usr/share/cmake/Modules/CMakeParseLibraryArchitecture.cmake /usr/share/cmake/Modules/CMakeSystem.cmake.in /usr/share/cmake/Modules/CMakeSystemSpecificInformation.cmake /usr/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake /usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake /usr/share/cmake/Modules/CMakeTestCompilerCommon.cmake /usr/share/cmake/Modules/Compiler/ADSP-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/ARMCC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/ARMClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/AppleClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Borland-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake /usr/share/cmake/Modules/Compiler/Clang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Clang-DetermineCompilerInternal.cmake /usr/share/cmake/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Cray-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/CrayClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Diab-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Embarcadero-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Fujitsu-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/GHS-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX-CXXImportStd.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX.cmake /usr/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake /usr/share/cmake/Modules/Compiler/GNU.cmake /usr/share/cmake/Modules/Compiler/HP-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/IAR-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake /usr/share/cmake/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Intel-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/LCC-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/MSVC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/NVHPC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/NVIDIA-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/OrangeC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/PGI-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/PathScale-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Renesas-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/SCO-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/TI-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/TIClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Tasking-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Watcom-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/XL-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake /usr/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake /usr/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake /usr/share/cmake/Modules/Internal/CMakeInspectCXXLinker.cmake /usr/share/cmake/Modules/Internal/FeatureTesting.cmake /usr/share/cmake/Modules/Linker/GNU-CXX.cmake /usr/share/cmake/Modules/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-Determine-CXX.cmake /usr/share/cmake/Modules/Platform/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-Initialize.cmake /usr/share/cmake/Modules/Platform/Linux.cmake /usr/share/cmake/Modules/Platform/UnixPaths.cmake CMakeCache.txt CMakeFiles/4.3.0/CMakeCXXCompiler.cmake CMakeFiles/4.3.0/CMakeSystem.cmake
+build build.ninja /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/cmake_install.cmake /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/cmake_install.cmake /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/CTestTestfile.cmake /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/CTestTestfile.cmake: RERUN_CMAKE | /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/CMakeLists.txt /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/CMakeLists.txt /usr/lib64/cmake/doctest/doctest.cmake /usr/lib64/cmake/doctest/doctestConfig.cmake /usr/lib64/cmake/doctest/doctestConfigVersion.cmake /usr/lib64/cmake/doctest/doctestTargets.cmake /usr/share/cmake/Modules/CMakeCXXInformation.cmake /usr/share/cmake/Modules/CMakeCommonLanguageInclude.cmake /usr/share/cmake/Modules/CMakeGenericSystem.cmake /usr/share/cmake/Modules/CMakeInitializeConfigs.cmake /usr/share/cmake/Modules/CMakeLanguageInformation.cmake /usr/share/cmake/Modules/CMakeSystemSpecificInformation.cmake /usr/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake /usr/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX.cmake /usr/share/cmake/Modules/Compiler/GNU.cmake /usr/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake /usr/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake /usr/share/cmake/Modules/Linker/GNU-CXX.cmake /usr/share/cmake/Modules/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-Initialize.cmake /usr/share/cmake/Modules/Platform/Linux.cmake /usr/share/cmake/Modules/Platform/UnixPaths.cmake CMakeCache.txt CMakeFiles/4.3.0/CMakeCXXCompiler.cmake CMakeFiles/4.3.0/CMakeSystem.cmake
   pool = console
 
 
 #############################################
 # A missing CMake input file is not an error.
 
-build /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/CMakeLists.txt /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/CMakeLists.txt /usr/lib64/cmake/doctest/doctest.cmake /usr/lib64/cmake/doctest/doctestConfig.cmake /usr/lib64/cmake/doctest/doctestConfigVersion.cmake /usr/lib64/cmake/doctest/doctestTargets.cmake /usr/share/cmake/Modules/CMakeCXXCompiler.cmake.in /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp /usr/share/cmake/Modules/CMakeCXXInformation.cmake /usr/share/cmake/Modules/CMakeCommonLanguageInclude.cmake /usr/share/cmake/Modules/CMakeCompilerIdDetection.cmake /usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake /usr/share/cmake/Modules/CMakeDetermineCompiler.cmake /usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake /usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake /usr/share/cmake/Modules/CMakeDetermineCompilerSupport.cmake /usr/share/cmake/Modules/CMakeDetermineSystem.cmake /usr/share/cmake/Modules/CMakeFindBinUtils.cmake /usr/share/cmake/Modules/CMakeGenericSystem.cmake /usr/share/cmake/Modules/CMakeInitializeConfigs.cmake /usr/share/cmake/Modules/CMakeLanguageInformation.cmake /usr/share/cmake/Modules/CMakeNinjaFindMake.cmake /usr/share/cmake/Modules/CMakeParseImplicitIncludeInfo.cmake /usr/share/cmake/Modules/CMakeParseImplicitLinkInfo.cmake /usr/share/cmake/Modules/CMakeParseLibraryArchitecture.cmake /usr/share/cmake/Modules/CMakeSystem.cmake.in /usr/share/cmake/Modules/CMakeSystemSpecificInformation.cmake /usr/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake /usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake /usr/share/cmake/Modules/CMakeTestCompilerCommon.cmake /usr/share/cmake/Modules/Compiler/ADSP-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/ARMCC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/ARMClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/AppleClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Borland-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake /usr/share/cmake/Modules/Compiler/Clang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Clang-DetermineCompilerInternal.cmake /usr/share/cmake/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Cray-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/CrayClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Diab-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Embarcadero-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Fujitsu-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/GHS-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX-CXXImportStd.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX.cmake /usr/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake /usr/share/cmake/Modules/Compiler/GNU.cmake /usr/share/cmake/Modules/Compiler/HP-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/IAR-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake /usr/share/cmake/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Intel-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/LCC-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/MSVC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/NVHPC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/NVIDIA-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/OrangeC-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/PGI-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/PathScale-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Renesas-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/SCO-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/TI-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/TIClang-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Tasking-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/Watcom-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/XL-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake /usr/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake /usr/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake /usr/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake /usr/share/cmake/Modules/Internal/CMakeInspectCXXLinker.cmake /usr/share/cmake/Modules/Internal/FeatureTesting.cmake /usr/share/cmake/Modules/Linker/GNU-CXX.cmake /usr/share/cmake/Modules/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-Determine-CXX.cmake /usr/share/cmake/Modules/Platform/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-Initialize.cmake /usr/share/cmake/Modules/Platform/Linux.cmake /usr/share/cmake/Modules/Platform/UnixPaths.cmake CMakeCache.txt CMakeFiles/4.3.0/CMakeCXXCompiler.cmake CMakeFiles/4.3.0/CMakeSystem.cmake: phony
+build /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/CMakeLists.txt /home/bill_dev/Documents/freelance/github/Scripting-Language-Project/tests/CMakeLists.txt /usr/lib64/cmake/doctest/doctest.cmake /usr/lib64/cmake/doctest/doctestConfig.cmake /usr/lib64/cmake/doctest/doctestConfigVersion.cmake /usr/lib64/cmake/doctest/doctestTargets.cmake /usr/share/cmake/Modules/CMakeCXXInformation.cmake /usr/share/cmake/Modules/CMakeCommonLanguageInclude.cmake /usr/share/cmake/Modules/CMakeGenericSystem.cmake /usr/share/cmake/Modules/CMakeInitializeConfigs.cmake /usr/share/cmake/Modules/CMakeLanguageInformation.cmake /usr/share/cmake/Modules/CMakeSystemSpecificInformation.cmake /usr/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake /usr/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake /usr/share/cmake/Modules/Compiler/GNU-CXX.cmake /usr/share/cmake/Modules/Compiler/GNU.cmake /usr/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake /usr/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake /usr/share/cmake/Modules/Linker/GNU-CXX.cmake /usr/share/cmake/Modules/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/GNU.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linker/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-GNU-CXX.cmake /usr/share/cmake/Modules/Platform/Linux-GNU.cmake /usr/share/cmake/Modules/Platform/Linux-Initialize.cmake /usr/share/cmake/Modules/Platform/Linux.cmake /usr/share/cmake/Modules/Platform/UnixPaths.cmake CMakeCache.txt CMakeFiles/4.3.0/CMakeCXXCompiler.cmake CMakeFiles/4.3.0/CMakeSystem.cmake: phony
 
 
 #############################################

@@ -49,7 +49,46 @@ public:
     capacity_ = other.capacity();
   }
 
-  Vector &operator=(const Vector &other);
+  Vector &operator=(const Vector &other) {
+    // replace objects contents with copies of other's, free
+    // its old contents, return *this.
+
+    if (this == &other) {
+      return *this;
+    }
+
+    // copy data into new buffer and record success
+    std::size_t good_alloc = 0;
+    T *data_temp = allocate(other.capacity());
+    try {
+      for (std::size_t i = 0; i < other.size(); ++i) {
+        new (data_temp + i) T(other.data_[i]);
+        ++good_alloc;
+      }
+    } catch (...) {
+      for (std::size_t i = 0; i < good_alloc; ++i) {
+        data_temp[i].~T();
+      }
+      deallocate(data_temp);
+      throw;
+    }
+
+    // free current object buffer
+
+    for (std::size_t i = 0; i < size_; ++i) {
+      data_[i].~T();
+    }
+    deallocate(data_);
+
+    // replace old object data
+
+    data_ = data_temp;
+    size_ = other.size();
+    capacity_ = other.capacity();
+
+    return *this;
+  }
+
   Vector(Vector &&other) noexcept;
   Vector &operator=(Vector &&other) noexcept;
 
@@ -57,13 +96,14 @@ public:
   const T &operator[](std::size_t i) const;
 
   [[nodiscard]] T &at(std::size_t i) {
+    // const version of at for read only access
     if (i >= size_) {
       throw std::out_of_range("index out of range");
     }
     return data_[i];
   }
 
-  [[nodiscard]] T &at(std::size_t i) const {
+  [[nodiscard]] const T &at(std::size_t i) const {
     // const version of at for read only access
     if (i >= size_) {
       throw std::out_of_range("index out of range");

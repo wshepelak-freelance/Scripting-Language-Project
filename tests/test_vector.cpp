@@ -293,3 +293,287 @@ TEST_CASE("Vector: at works on a const vector") {
   CHECK_THROWS_AS(cv.at(2), std::out_of_range);
 }
 #endif
+
+TEST_CASE("Vector: copy has the same size and elements") {
+  Vector<int> a;
+  for (int i = 0; i < 5; ++i) {
+    a.push_back(i * 10);
+  }
+
+  const Vector<int> b(a);
+
+  REQUIRE(b.size() == a.size());
+  CHECK(b.capacity() >= b.size());
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    CHECK(b.at(i) == a.at(i));
+  }
+}
+
+TEST_CASE("Vector: copy-initialization with = uses the copy constructor") {
+  Vector<int> a;
+  a.push_back(1);
+  a.push_back(2);
+
+  Vector<int> b = a; // b is new, so this is construction, not assignment
+
+  REQUIRE(b.size() == 2);
+  CHECK(b.front() == 1);
+  CHECK(b.back() == 2);
+}
+
+TEST_CASE("Vector: copy is independent of the original") {
+  Vector<int> a;
+  a.push_back(1);
+  a.push_back(2);
+  a.push_back(3);
+
+  Vector<int> b(a);
+
+  // A shallow copy would share one buffer, so these would be equal.
+  CHECK(b.data() != a.data());
+
+  SUBCASE("changing the copy leaves the original alone") {
+    b.at(0) = 100;
+    b.back() = 300;
+    CHECK(a.at(0) == 1);
+    CHECK(a.back() == 3);
+  }
+  SUBCASE("changing the original leaves the copy alone") {
+    a.at(1) = 200;
+    CHECK(b.at(1) == 2);
+  }
+  SUBCASE("growing the copy leaves the original's size alone") {
+    for (int i = 0; i < 10; ++i) {
+      b.push_back(i);
+    }
+    CHECK(a.size() == 3);
+    CHECK(b.size() == 13);
+  }
+}
+
+TEST_CASE("Vector: copy deep-copies std::string elements") {
+  // Long strings live on the heap (no small-string optimization), so a
+  // shallow copy would make AddressSanitizer report a double free or a
+  // use-after-free.
+  const std::string long_a(100, 'a');
+  const std::string long_b(100, 'b');
+
+  Vector<std::string> a;
+  a.push_back(long_a);
+  a.push_back(long_b);
+
+  {
+    Vector<std::string> b(a);
+    REQUIRE(b.size() == 2);
+    CHECK(b.at(0) == long_a);
+    CHECK(b.at(1) == long_b);
+
+    b.at(0) += "changed";
+    CHECK(a.at(0) == long_a);
+  } // b is destroyed here; a must still be usable afterwards
+
+  CHECK(a.at(0) == long_a);
+  CHECK(a.at(1) == long_b);
+}
+
+TEST_CASE("Vector: copying an empty vector gives an empty vector") {
+  const Vector<int> a;
+
+  Vector<int> b(a);
+
+  CHECK(b.empty());
+  CHECK(b.size() == 0);
+
+  // The copy must still work normally afterwards.
+  b.push_back(42);
+  REQUIRE(b.size() == 1);
+  CHECK(b.front() == 42);
+  CHECK(a.empty());
+}
+
+TEST_CASE("Vector: copy constructor cleans up if an element copy throws") {
+  ThrowOnCopy::live = 0;
+  ThrowOnCopy::copies_left = 1000; // plenty: let setup copies succeed
+
+  {
+    Vector<ThrowOnCopy> a;
+    for (int i = 0; i < 5; ++i) {
+      a.push_back(ThrowOnCopy(i));
+    }
+    REQUIRE(ThrowOnCopy::live == 5);
+
+    // The first two element copies succeed, then the third throws.
+    ThrowOnCopy::copies_left = 2;
+    CHECK_THROWS_AS(Vector<ThrowOnCopy>{a}, std::runtime_error);
+
+    // The two elements that were copied before the throw must have been
+    // destroyed again, so only a's five are alive.
+    CHECK(ThrowOnCopy::live == 5);
+
+    // The original is untouched.
+    REQUIRE(a.size() == 5);
+    for (std::size_t i = 0; i < a.size(); ++i) {
+      CHECK(a.at(i).id == static_cast<int>(i));
+    }
+  }
+
+  CHECK(ThrowOnCopy::live == 0);
+}
+
+TEST_CASE("Vector: copy assignment replaces the target's contents") {
+  Vector<int> a;
+  a.push_back(1);
+  a.push_back(2);
+  a.push_back(3);
+
+  SUBCASE("into a smaller vector") {
+    Vector<int> b;
+    b.push_back(99);
+
+    b = a;
+
+    REQUIRE(b.size() == 3);
+    CHECK(b.at(0) == 1);
+    CHECK(b.at(1) == 2);
+    CHECK(b.at(2) == 3);
+  }
+  SUBCASE("into a bigger vector") {
+    Vector<int> b;
+    for (int i = 0; i < 10; ++i) {
+      b.push_back(i + 100);
+    }
+
+    b = a;
+
+    REQUIRE(b.size() == 3);
+    CHECK(b.front() == 1);
+    CHECK(b.back() == 3);
+  }
+  SUBCASE("into an empty vector") {
+    Vector<int> b;
+
+    b = a;
+
+    REQUIRE(b.size() == 3);
+    CHECK(b.back() == 3);
+  }
+  SUBCASE("from an empty vector") {
+    const Vector<int> empty;
+
+    a = empty;
+
+    CHECK(a.empty());
+    a.push_back(7); // still usable afterwards
+    REQUIRE(a.size() == 1);
+    CHECK(a.front() == 7);
+  }
+}
+
+TEST_CASE("Vector: copy assignment makes an independent copy") {
+  Vector<int> a;
+  a.push_back(1);
+  a.push_back(2);
+  Vector<int> b;
+  b.push_back(50);
+
+  b = a;
+
+  // A shallow copy would share one buffer, so these would be equal.
+  CHECK(b.data() != a.data());
+
+  b.at(0) = 100;
+  a.at(1) = 200;
+  CHECK(a.at(0) == 1);
+  CHECK(b.at(1) == 2);
+}
+
+TEST_CASE("Vector: self-assignment leaves the vector unchanged") {
+  Vector<std::string> a;
+  a.push_back(std::string(100, 'x'));
+  a.push_back(std::string(100, 'y'));
+
+  // Assigning through a reference avoids a compiler warning about
+  // writing `a = a` directly, but it is the same self-assignment.
+  const Vector<std::string> &same = a;
+  a = same;
+
+  REQUIRE(a.size() == 2);
+  CHECK(a.at(0) == std::string(100, 'x'));
+  CHECK(a.at(1) == std::string(100, 'y'));
+}
+
+TEST_CASE("Vector: copy assignment returns *this, so it can be chained") {
+  Vector<int> a;
+  a.push_back(4);
+  a.push_back(5);
+  Vector<int> b;
+  Vector<int> c;
+
+  const Vector<int> &result = (b = a);
+  CHECK(&result == &b);
+
+  c = b = a; // assigns right to left: b = a first, then c = b
+  REQUIRE(c.size() == 2);
+  CHECK(c.front() == 4);
+  CHECK(c.back() == 5);
+}
+
+TEST_CASE("Vector: copy assignment deep-copies std::string elements") {
+  // Long strings live on the heap, so a shallow copy, or forgetting to destroy
+  // the target's old strings, shows up as an AddressSanitizer error or a leak.
+  const std::string long_a(100, 'a');
+  const std::string long_old(100, 'o');
+
+  Vector<std::string> a;
+  a.push_back(long_a);
+
+  {
+    Vector<std::string> b;
+    b.push_back(long_old);
+    b.push_back(long_old);
+
+    b = a;
+
+    REQUIRE(b.size() == 1);
+    CHECK(b.at(0) == long_a);
+    b.at(0) += "changed";
+    CHECK(a.at(0) == long_a);
+  } // b is destroyed here; a must still be usable afterwards
+
+  CHECK(a.at(0) == long_a);
+}
+
+TEST_CASE("Vector: copy assignment leaves the target unchanged if a copy "
+          "throws") {
+  ThrowOnCopy::live = 0;
+  ThrowOnCopy::copies_left = 1000; // plenty: let setup copies succeed
+
+  {
+    Vector<ThrowOnCopy> source;
+    for (int i = 0; i < 5; ++i) {
+      source.push_back(ThrowOnCopy(i));
+    }
+    Vector<ThrowOnCopy> target;
+    target.push_back(ThrowOnCopy(100));
+    target.push_back(ThrowOnCopy(101));
+    REQUIRE(ThrowOnCopy::live == 7);
+
+    // The first two element copies succeed, then the third throws.
+    ThrowOnCopy::copies_left = 2;
+    CHECK_THROWS_AS(target = source, std::runtime_error);
+
+    // The two partial copies were destroyed again: only the original 7 live.
+    CHECK(ThrowOnCopy::live == 7);
+
+    // Strong guarantee: the target still has exactly its old contents.
+    REQUIRE(target.size() == 2);
+    CHECK(target.at(0).id == 100);
+    CHECK(target.at(1).id == 101);
+
+    // And the source is untouched.
+    REQUIRE(source.size() == 5);
+    CHECK(source.back().id == 4);
+  }
+
+  CHECK(ThrowOnCopy::live == 0);
+}

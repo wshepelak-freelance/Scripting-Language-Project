@@ -1,8 +1,12 @@
-sanity 6 0.00666376
-Vector: default-constructed is empty 6 0.00681221
-Vector: default with size 4 0.00814304
-Vector: front and back 5 0.00590828
-Vector: grow doubles capacity starting from 1 3 0.0108262
-Vector: grow keeps existing elements in order 3 0.0110112
-Vector: grow moves non-trivial types safely 3 0.0147426
+sanity 8 0.00027566
+Vector: default-constructed is empty 8 0.000270296
+Vector: default with size 6 0.000297669
+Vector: front and back 7 0.000239695
+Vector: grow doubles capacity starting from 1 5 0.000313151
+Vector: grow keeps existing elements in order 5 0.000330652
+Vector: grow moves non-trivial types safely 5 0.00033969
+Vector: over-aligned types are correctly aligned 2 0.000920562
+Vector: count constructor works for over-aligned types 2 0.000846349
+Vector: grow leaves the vector unchanged if a copy throws 1 0.0017675
+Vector: grow copies instead of moving when move could throw 1 0.00211894
 ---

@@ -2,7 +2,9 @@
 #include "ds/vector.hpp"       // found because CMake adds src/ to the include path
 
 #include <cstdint>
+#include <stdexcept>
 #include <string>
+#include <type_traits>
 
 using lang::ds::Vector;
 
@@ -108,4 +110,93 @@ TEST_CASE("Vector: count constructor works for over-aligned types") {
     auto addr = reinterpret_cast<std::uintptr_t>(v.data());
     CHECK(addr % alignof(Wide) == 0);
     CHECK(v.size() == 3);
+}
+
+// Copying succeeds `copies_left` times, then throws once. After that it never
+// throws again (copies_left goes negative), so cleanup code can't trip it.
+// `live` counts constructed-but-not-destroyed objects, to catch any element
+// grow() builds and then forgets to destroy.
+struct ThrowOnCopy {
+    static inline int copies_left = 0;
+    static inline int live = 0;
+    int id;
+
+    explicit ThrowOnCopy(int id) : id(id) { ++live; }
+
+    ThrowOnCopy(const ThrowOnCopy& o) : id(o.id) {
+        if (copies_left-- == 0) throw std::runtime_error("boom");
+        ++live;   // only count objects that finished constructing
+    }
+
+    ~ThrowOnCopy() { --live; }
+    // Declaring a copy constructor means there's no implicit move constructor,
+    // so grow()'s move_if_noexcept falls back to this copy.
+};
+
+TEST_CASE("Vector: grow leaves the vector unchanged if a copy throws") {
+    ThrowOnCopy::live = 0;
+    ThrowOnCopy::copies_left = 1000;   // plenty: let setup copies succeed
+
+    {
+        Vector<ThrowOnCopy> v;
+        for (int i = 0; i < 4; ++i) {
+            v.push_back(ThrowOnCopy(i));
+        }
+        REQUIRE(v.size() == 4);
+        REQUIRE(v.capacity() == 4);    // full, so the next push_back must grow
+        REQUIRE(ThrowOnCopy::live == 4);
+
+        // grow() will copy elements 0 and 1, then the copy of element 2 throws.
+        ThrowOnCopy::copies_left = 2;
+        CHECK_THROWS_AS(v.push_back(ThrowOnCopy(99)), std::runtime_error);
+
+        // Strong guarantee: nothing about the vector changed.
+        CHECK(v.size() == 4);
+        CHECK(v.capacity() == 4);
+        for (int i = 0; i < 4; ++i) {
+            CHECK(v.data()[i].id == i);
+        }
+
+        // The two copies built in the new buffer were destroyed by the catch.
+        CHECK(ThrowOnCopy::live == 4);
+
+        // And the vector still works afterwards.
+        ThrowOnCopy::copies_left = 1000;
+        v.push_back(ThrowOnCopy(4));
+        CHECK(v.size() == 5);
+        CHECK(v.capacity() == 8);
+        CHECK(v.back().id == 4);
+    }
+
+    // Everything was destroyed with the vector: no element leaked.
+    CHECK(ThrowOnCopy::live == 0);
+}
+
+// A type whose move constructor can throw (it isn't noexcept). grow() must
+// copy it instead of moving, so a failure can't leave originals moved-from.
+struct ThrowingMove {
+    static inline int moves = 0;
+    int id;
+
+    explicit ThrowingMove(int id) : id(id) {}
+    ThrowingMove(const ThrowingMove&) = default;
+    ThrowingMove(ThrowingMove&& o) : id(o.id) {   // note: no noexcept
+        ++moves;
+        o.id = -1;   // what a real move does: leave the source "emptied"
+    }
+};
+
+TEST_CASE("Vector: grow copies instead of moving when move could throw") {
+    static_assert(!std::is_nothrow_move_constructible_v<ThrowingMove>);
+    ThrowingMove::moves = 0;
+
+    Vector<ThrowingMove> v;
+    for (int i = 0; i < 10; ++i) {
+        v.push_back(ThrowingMove(i));   // triggers several grows
+    }
+
+    CHECK(ThrowingMove::moves == 0);   // move_if_noexcept chose the copy every time
+    for (int i = 0; i < 10; ++i) {
+        CHECK(v.data()[i].id == i);
+    }
 }

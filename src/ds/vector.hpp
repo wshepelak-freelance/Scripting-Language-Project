@@ -117,14 +117,33 @@ class Vector {
             // unused elements (which avoids unnecessary overhead and doesn't
             // require T to be default-constructible).
             T* new_data = allocate(new_cap);
+            std::size_t good_allocs = 0;
+            
+            try {
+                for(std::size_t i=0;i < size_; ++i)
+                {
+                    // Placement-new constructs elements directly into the raw memory
+                    new (new_data + i) T(std::move_if_noexcept(data_[i]));
+                    ++good_allocs;
+                    
+                }
+            }
+            catch(...) {
+
+                // A constructor threw partway through. Destroy the elements we already built
+                // in new_data, free the new buffer, and rethrow. data_, size_, and capacity_
+                // were never touched, so the vector is left exactly as it was.
+
+                for (std::size_t i=0;i<good_allocs; ++i)
+                {
+                    new_data[i].~T();
+                }
+                deallocate(new_data);
+                throw;
+            }
 
             for(std::size_t i=0;i < size_; ++i)
             {
-                // Placement-new constructs elements directly into the raw memory
-                // Note: Assumes T's move constructor is noexcept; if it throws,
-                // new_data will leak and the container is left in a broken state
-                new (new_data + i) T(std::move(data_[i]));
-
                 // Explicitly destroy the moved-from object since we are freeing
                 // raw memory rather than using 'delete[]'.
                 data_[i].~T();

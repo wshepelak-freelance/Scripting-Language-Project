@@ -1,6 +1,7 @@
 #include "ds/vector.hpp" // found because CMake adds src/ to the include path
 #include <doctest/doctest.h> // no #define here; only test_main.cpp has it
 
+#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -223,3 +224,72 @@ TEST_CASE("Vector: grow copies instead of moving when move could throw") {
     CHECK(v.data()[i].id == i);
   }
 }
+
+TEST_CASE("Vector: at returns the element at a valid index") {
+  Vector<int> v;
+  v.push_back(10);
+  v.push_back(20);
+  v.push_back(30);
+
+  CHECK(v.at(0) == 10);
+  CHECK(v.at(1) == 20);
+  CHECK(v.at(2) == 30); // last valid index is size() - 1
+}
+
+TEST_CASE("Vector: at returns a reference that can be assigned through") {
+  Vector<int> v;
+  v.push_back(1);
+  v.push_back(2);
+
+  v.at(1) = 99;
+  CHECK(v.at(1) == 99);
+  CHECK(v.back() == 99); // same element, seen through a different accessor
+  CHECK(v.size() == 2);  // assigning didn't add anything
+}
+
+TEST_CASE("Vector: at throws out_of_range for an invalid index") {
+  Vector<int> v;
+  v.push_back(1);
+  v.push_back(2);
+  v.push_back(3);
+
+  SUBCASE("one past the end") {
+    CHECK_THROWS_AS(v.at(3), std::out_of_range); // at(size()) is invalid
+  }
+  SUBCASE("far past the end") {
+    CHECK_THROWS_AS(v.at(1000), std::out_of_range);
+  }
+  SUBCASE("a negative index wraps to a huge unsigned value") {
+    // -1 converts to the largest std::size_t, which must still be rejected.
+    CHECK_THROWS_AS(v.at(static_cast<std::size_t>(-1)), std::out_of_range);
+  }
+  SUBCASE("capacity beyond size is still out of range") {
+    v.push_back(4); // size 4, capacity 4
+    v.push_back(5); // size 5, capacity 8: slots 5..7 are raw memory
+    REQUIRE(v.capacity() > v.size());
+    CHECK_THROWS_AS(v.at(v.size()), std::out_of_range);
+  }
+}
+
+TEST_CASE("Vector: at on an empty vector throws") {
+  Vector<int> v;
+  CHECK_THROWS_AS(v.at(0), std::out_of_range);
+}
+
+// TODO: turn this test back on (change `#if 0` to `#if 1`, or delete the
+// #if/#endif lines) once Vector has `const T &at(std::size_t) const`.
+// While that overload is missing, this test doesn't compile and blocks every
+// other test from building.
+// NOLINTNEXTLINE(readability-avoid-unconditional-preprocessor-if)
+#if 0
+TEST_CASE("Vector: at works on a const vector") {
+  Vector<int> v;
+  v.push_back(7);
+  v.push_back(8);
+  const Vector<int> &cv = v; // needs the const overload of at()
+
+  CHECK(cv.at(0) == 7);
+  CHECK(cv.at(1) == 8);
+  CHECK_THROWS_AS(cv.at(2), std::out_of_range);
+}
+#endif

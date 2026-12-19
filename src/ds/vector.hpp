@@ -3,6 +3,7 @@
 #pragma once
 #include <cstddef> // for std::size_t
 #include <new>
+#include <stdexcept>
 #include <utility>
 
 namespace lang::ds {
@@ -27,14 +28,48 @@ public:
     deallocate(data_);
   }
 
-  Vector(const Vector &other);
+  Vector(const Vector &other) {
+    // Allocates new memory and deep-copies data from
+    // other into a new object
+    std::size_t good_alloc = 0;
+    try {
+      data_ = allocate(other.capacity());
+      for (std::size_t i = 0; i < other.size(); ++i) {
+        new (data_ + i) T(other.at(i));
+        ++good_alloc;
+      }
+    } catch (...) {
+      for (std::size_t i = 0; i < good_alloc; ++i) {
+        data_[i].~T();
+      }
+      deallocate(data_);
+      throw;
+    }
+    size_ = other.size();
+    capacity_ = other.capacity();
+  }
+
   Vector &operator=(const Vector &other);
   Vector(Vector &&other) noexcept;
   Vector &operator=(Vector &&other) noexcept;
 
   T &operator[](std::size_t i);
   const T &operator[](std::size_t i) const;
-  T &at(std::size_t i);
+
+  T &at(std::size_t i) {
+    if (i >= size_) {
+      throw std::out_of_range("index out of range");
+    }
+    return data_[i];
+  }
+
+  T &at(std::size_t i) const {
+    // const version of at for read only access
+    if (i >=size_) {
+      throw std::out_of_range("index out of range");
+    }
+    return data_[i];
+  }
 
   T &front() { return data_[0]; }
 

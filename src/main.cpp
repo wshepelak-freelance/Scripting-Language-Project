@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 
+// main's signature is fixed by the standard, so argv can't be made const.
+// NOLINTNEXTLINE(misc-const-correctness)
 int main(int argc, char** argv) {
     if (argc > 1) {
         std::cout << "TODO: run file " << argv[1] << '\n';

@@ -12,13 +12,8 @@ public:
   // Constructors, destructor, and assignment operators
   Vector() = default;
 
-  explicit Vector(std::size_t count) {
-    size_ = count;
-    capacity_ = 2 * count;
-
-    // Allocate memory for the elements
-    data_ = allocate(capacity_);
-
+  explicit Vector(std::size_t count)
+      : data_(allocate(2 * count)), size_(count), capacity_(2 * count) {
     for (std::size_t i = 0; i < count; ++i) {
       new (data_ + i) T();
     }
@@ -47,11 +42,13 @@ public:
 
   T *data() noexcept { return data_; }
 
-  std::size_t size() const noexcept { return size_; }
+  [[nodiscard]] std::size_t size() const noexcept { return size_; }
 
-  std::size_t capacity() const noexcept { return capacity_; }
+  [[nodiscard]] std::size_t capacity() const noexcept { return capacity_; }
 
-  bool empty() const noexcept { return size_ == 0; }
+  [[nodiscard("did you mean clear()?")]] bool empty() const noexcept {
+    return size_ == 0;
+  }
 
   void push_back(const T &value) {
     if (size_ == capacity_) {
@@ -88,7 +85,7 @@ private:
 
   // Doubles the allocated capacity to guarantee amortized O(1) push_back
   void grow() {
-    std::size_t new_cap = capacity_ == 0 ? 1 : capacity_ * 2;
+    const std::size_t new_cap = capacity_ == 0 ? 1 : capacity_ * 2;
 
     // Allocate raw, uninitialized memory so we don't default-construct
     // unused elements (which avoids unnecessary overhead and doesn't

@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/cmake_install.cmake",
-		"/home/bill_dev/Documents/freelance/github/Scripting-Language-Project/build/tests/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

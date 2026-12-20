@@ -277,12 +277,6 @@ TEST_CASE("Vector: at on an empty vector throws") {
   CHECK_THROWS_AS(v.at(0), std::out_of_range);
 }
 
-// TODO: turn this test back on (change `#if 0` to `#if 1`, or delete the
-// #if/#endif lines) once Vector has `const T &at(std::size_t) const`.
-// While that overload is missing, this test doesn't compile and blocks every
-// other test from building.
-// NOLINTNEXTLINE(readability-avoid-unconditional-preprocessor-if)
-#if 0
 TEST_CASE("Vector: at works on a const vector") {
   Vector<int> v;
   v.push_back(7);
@@ -293,7 +287,6 @@ TEST_CASE("Vector: at works on a const vector") {
   CHECK(cv.at(1) == 8);
   CHECK_THROWS_AS(cv.at(2), std::out_of_range);
 }
-#endif
 
 TEST_CASE("Vector: copy has the same size and elements") {
   Vector<int> a;
@@ -700,4 +693,261 @@ TEST_CASE("Vector: copy assignment leaves the target unchanged if a copy "
   }
 
   CHECK(ThrowOnCopy::live == 0);
+}
+
+// As above, moved-from vectors are read on purpose: move assignment promises
+// to leave the source empty and usable.
+// NOLINTBEGIN(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+
+TEST_CASE("Vector: move assignment is noexcept") {
+  static_assert(std::is_nothrow_move_assignable_v<Vector<int>>);
+  static_assert(std::is_nothrow_move_assignable_v<Vector<std::string>>);
+}
+
+TEST_CASE("Vector: move assignment takes over the source's buffer") {
+  Vector<std::string> a;
+  a.push_back(std::string(100, 'a'));
+  a.push_back(std::string(100, 'b'));
+  a.push_back(std::string(100, 'c'));
+  const std::string *old_data = a.data();
+  const std::size_t old_capacity = a.capacity();
+
+  Vector<std::string> b;
+
+  SUBCASE("into an empty vector") {}
+  SUBCASE("into a smaller vector") { b.push_back(std::string(100, 'o')); }
+  SUBCASE("into a bigger vector") {
+    for (int i = 0; i < 10; ++i) {
+      b.push_back(std::string(100, 'o'));
+    }
+  }
+
+  b = std::move(a);
+
+  CHECK(b.data() == old_data); // same buffer, not a copy of it
+  CHECK(b.capacity() == old_capacity);
+  REQUIRE(b.size() == 3);
+  CHECK(b.at(0) == std::string(100, 'a'));
+  CHECK(b.at(1) == std::string(100, 'b'));
+  CHECK(b.at(2) == std::string(100, 'c'));
+}
+
+TEST_CASE("Vector: move assignment leaves the source empty but usable") {
+  Vector<int> a;
+  a.push_back(1);
+  a.push_back(2);
+  Vector<int> b;
+  b.push_back(99);
+
+  b = std::move(a);
+
+  CHECK(a.empty());
+  CHECK(a.capacity() == 0);
+  CHECK(a.data() == nullptr);
+
+  // The source can be filled again without affecting the target.
+  a.push_back(42);
+  REQUIRE(a.size() == 1);
+  CHECK(a.front() == 42);
+  REQUIRE(b.size() == 2);
+  CHECK(b.front() == 1);
+  CHECK(b.back() == 2);
+}
+
+TEST_CASE("Vector: move assignment from an empty vector empties the target") {
+  Vector<int> a;
+  Vector<int> b;
+  b.push_back(1);
+  b.push_back(2);
+
+  b = std::move(a);
+
+  CHECK(a.empty());
+  CHECK(b.empty());
+  CHECK(b.capacity() == 0);
+
+  b.push_back(7); // still usable afterwards
+  REQUIRE(b.size() == 1);
+  CHECK(b.front() == 7);
+}
+
+TEST_CASE("Vector: move assignment destroys only the target's old elements") {
+  ThrowOnCopy::live = 0;
+  ThrowOnCopy::copies_left = 1000; // plenty: let setup copies succeed
+
+  {
+    Vector<ThrowOnCopy> source;
+    for (int i = 0; i < 5; ++i) {
+      source.push_back(ThrowOnCopy(i));
+    }
+    Vector<ThrowOnCopy> target;
+    target.push_back(ThrowOnCopy(100));
+    target.push_back(ThrowOnCopy(101));
+    REQUIRE(ThrowOnCopy::live == 7);
+
+    // Any element copy would now throw, and escaping a noexcept function
+    // would terminate the whole test program.
+    ThrowOnCopy::copies_left = 0;
+    target = std::move(source);
+
+    CHECK(ThrowOnCopy::copies_left == 0); // no copy was even attempted
+    // The target's 2 old elements are gone and the 5 moved ones are alive.
+    // Forgetting to destroy the old ones would leave 7.
+    CHECK(ThrowOnCopy::live == 5);
+    REQUIRE(target.size() == 5);
+    CHECK(target.front().id == 0);
+    CHECK(target.back().id == 4);
+  }
+
+  // Each element was destroyed exactly once.
+  CHECK(ThrowOnCopy::live == 0);
+}
+
+TEST_CASE("Vector: self-move-assignment leaves the vector unchanged") {
+  Vector<std::string> a;
+  a.push_back(std::string(100, 'x'));
+  a.push_back(std::string(100, 'y'));
+
+  // Moving through a reference avoids a compiler warning about writing
+  // `a = std::move(a)` directly, but it is the same self-move.
+  Vector<std::string> &same = a;
+  a = std::move(same);
+
+  REQUIRE(a.size() == 2);
+  CHECK(a.at(0) == std::string(100, 'x'));
+  CHECK(a.at(1) == std::string(100, 'y'));
+}
+
+TEST_CASE("Vector: move assignment returns *this") {
+  Vector<int> a;
+  a.push_back(4);
+  Vector<int> b;
+
+  const Vector<int> &result = (b = std::move(a));
+
+  CHECK(&result == &b);
+  REQUIRE(b.size() == 1);
+  CHECK(b.front() == 4);
+}
+
+// NOLINTEND(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+
+// These tests are about operator[] itself, so the unchecked access is intended.
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+
+TEST_CASE("Vector: operator[] reads and writes elements") {
+  Vector<int> v;
+  v.push_back(10);
+  v.push_back(20);
+  v.push_back(30);
+
+  CHECK(v[0] == 10);
+  CHECK(v[2] == 30);
+
+  v[1] = 99;
+  CHECK(v[1] == 99);
+  CHECK(v.at(1) == 99); // same element, seen through a different accessor
+  CHECK(v.size() == 3); // assigning didn't add anything
+}
+
+TEST_CASE("Vector: accessors work on a const vector") {
+  Vector<int> v;
+  v.push_back(1);
+  v.push_back(2);
+  v.push_back(3);
+  const Vector<int> &cv = v;
+
+  CHECK(cv[1] == 2);
+  CHECK(cv.front() == 1);
+  CHECK(cv.back() == 3);
+
+  // They refer to the vector's own elements, not to copies.
+  CHECK(cv.data() == v.data());
+  CHECK(&cv[1] == &v.at(1));
+  CHECK(&cv.front() == &v.front());
+  CHECK(&cv.back() == &v.back());
+}
+
+TEST_CASE("Vector: const accessors don't allow modification") {
+  using Const = const Vector<int> &;
+  static_assert(
+      std::is_same_v<decltype(std::declval<Const>()[0]), const int &>);
+  static_assert(
+      std::is_same_v<decltype(std::declval<Const>().front()), const int &>);
+  static_assert(
+      std::is_same_v<decltype(std::declval<Const>().back()), const int &>);
+  static_assert(
+      std::is_same_v<decltype(std::declval<Const>().data()), const int *>);
+}
+
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+
+TEST_CASE("Vector: push_back can append one of the vector's own elements") {
+  // Long strings live on the heap, so reading one after grow() freed the old
+  // buffer shows up as an AddressSanitizer error.
+  const std::string long_a(100, 'a');
+  const std::string long_b(100, 'b');
+  Vector<std::string> v;
+  v.push_back(long_a);
+  v.push_back(long_b);
+
+  SUBCASE("when the vector is full and has to grow") {
+    REQUIRE(v.size() == v.capacity());
+    v.push_back(v.front());
+
+    REQUIRE(v.size() == 3);
+    CHECK(v.at(0) == long_a); // the original was copied, not moved from
+    CHECK(v.at(1) == long_b);
+    CHECK(v.at(2) == long_a);
+  }
+  SUBCASE("when there is spare capacity") {
+    v.push_back("c");
+    REQUIRE(v.size() < v.capacity());
+    v.push_back(v.front());
+
+    REQUIRE(v.size() == 4);
+    CHECK(v.at(0) == long_a);
+    CHECK(v.at(3) == long_a);
+  }
+}
+
+namespace {
+
+// Default construction succeeds `left` times, then throws. `live` counts
+// constructed-but-not-destroyed objects. The string makes a missed destructor
+// visible to AddressSanitizer too.
+class ThrowOnDefault {
+public:
+  static inline int left = 0;
+  static inline int live = 0;
+
+  ThrowOnDefault() : text_(100, 'x') {
+    if (left-- == 0) {
+      throw std::runtime_error("boom");
+    }
+    ++live; // only count objects that finished constructing
+  }
+  ~ThrowOnDefault() { --live; }
+
+  // Copying and moving aren't needed by any test.
+  ThrowOnDefault(const ThrowOnDefault &) = delete;
+  ThrowOnDefault(ThrowOnDefault &&) = delete;
+  ThrowOnDefault &operator=(const ThrowOnDefault &) = delete;
+  ThrowOnDefault &operator=(ThrowOnDefault &&) = delete;
+
+private:
+  std::string text_;
+};
+
+} // namespace
+
+TEST_CASE("Vector: count constructor cleans up if an element throws") {
+  ThrowOnDefault::live = 0;
+
+  SUBCASE("on the first element") { ThrowOnDefault::left = 0; }
+  SUBCASE("partway through") { ThrowOnDefault::left = 2; }
+
+  // A leaked buffer shows up as an AddressSanitizer leak report.
+  CHECK_THROWS_AS(Vector<ThrowOnDefault>(5), std::runtime_error);
+  CHECK(ThrowOnDefault::live == 0);
 }

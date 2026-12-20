@@ -1,6 +1,7 @@
 // src/ds/vector.hpp
 
 #pragma once
+#include <cassert>
 #include <cstddef> // for std::size_t
 #include <new>
 #include <stdexcept>
@@ -15,8 +16,19 @@ public:
 
   explicit Vector(std::size_t count)
       : data_(allocate(2 * count)), size_(count), capacity_(2 * count) {
-    for (std::size_t i = 0; i < count; ++i) {
-      new (data_ + i) T();
+
+    std::size_t good_alloc = 0;
+    try {
+      for (std::size_t i = 0; i < count; ++i) {
+        new (data_ + i) T();
+        ++good_alloc;
+      }
+    } catch (...) {
+      for (std::size_t i = 0; i < good_alloc; ++i) {
+        data_[i].~T();
+      }
+      deallocate(data_);
+      throw;
     }
   }
 
@@ -100,13 +112,40 @@ public:
     other.capacity_ = 0;
   }
 
-  Vector &operator=(Vector &&other) noexcept;
+  Vector &operator=(Vector &&other) noexcept {
+    // Remove contents of this buffer and softcopy other buffer.
 
-  T &operator[](std::size_t i);
-  const T &operator[](std::size_t i) const;
+    if (&other == this) {
+      return *this;
+    }
+
+    for (std::size_t i = 0; i < size_; ++i) {
+      data_[i].~T();
+    }
+    deallocate(data_);
+
+    data_ = other.data();
+    size_ = other.size();
+    capacity_ = other.capacity();
+
+    other.data_ = nullptr;
+    other.size_ = 0;
+    other.capacity_ = 0;
+
+    return *this;
+  }
+
+  T &operator[](std::size_t i) {
+    assert(i < size_ && "index out of range");
+    return data_[i];
+  }
+
+  const T &operator[](std::size_t i) const {
+    assert(i < size_ && "index out of range");
+    return data_[i];
+  }
 
   [[nodiscard]] T &at(std::size_t i) {
-    // const version of at for read only access
     if (i >= size_) {
       throw std::out_of_range("index out of range");
     }
@@ -123,9 +162,15 @@ public:
 
   T &front() { return data_[0]; }
 
+  [[nodiscard]] const T &front() const { return data_[0]; }
+
   T &back() { return data_[size_ - 1]; }
 
+  [[nodiscard]] const T &back() const { return data_[size_ - 1]; }
+
   T *data() noexcept { return data_; }
+
+  [[nodiscard]] const T *data() const noexcept { return data_; }
 
   [[nodiscard]] std::size_t size() const noexcept { return size_; }
 
@@ -137,7 +182,11 @@ public:
 
   void push_back(const T &value) {
     if (size_ == capacity_) {
+      T temp_t = value;
       grow();
+      new (data_ + size_) T(std::move_if_noexcept(temp_t));
+      ++size_;
+      return;
     }
     new (data_ + size_) T(value);
     ++size_;
